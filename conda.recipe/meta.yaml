@@ -1,0 +1,33 @@
+package:
+  name: scientific-cad
+  version: "0.1.0"
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python >=3.12
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.12
+    - numpy >=1.26
+    - python-gmsh >=4.13,<5
+
+test:
+  imports:
+    - scientific_cad
+  commands:
+    - python -c "import scientific_cad; assert scientific_cad.CAD"
+
+about:
+  home: https://github.com/MartinPdeS/Scientific-CAD
+  license: MIT
+  license_file: LICENSE
+  summary: Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh
