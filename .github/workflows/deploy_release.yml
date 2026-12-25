@@ -31,6 +31,8 @@ jobs:
       documentation_python_version: "3.13"
       documentation_retain_versions: 5
       pypi_package_type: pure
+      # The shared pure build runs pytest without an apt step. macOS supplies GLU for Gmsh.
+      pypi_runner: macos-latest
       pypi_python_version: "3.13"
       pypi_test_import: scientific_cad
       conda_python_versions: '["3.13"]'
