@@ -50,6 +50,8 @@ All lengths use the model unit. Read the generated model inside the context. Pas
        model = cad.generate(regions={'block': [block]}, spacing=0.25)
        print(len(model.mesh.getNodes()[0]))
 
+Import STEP or IGES solids with optional sewing. Inspect minimum_jacobian after quadratic meshing to check curved element orientation.
+
 Contributing
 ------------
 

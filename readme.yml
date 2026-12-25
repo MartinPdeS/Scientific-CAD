@@ -18,3 +18,5 @@ sections:
            block = cad.occ.addBox(0, 0, 0, 2, 1, 1)
            model = cad.generate(regions={'block': [block]}, spacing=0.25)
            print(len(model.mesh.getNodes()[0]))
+
+    Import STEP or IGES solids with optional sewing. Inspect minimum_jacobian after quadratic meshing to check curved element orientation.

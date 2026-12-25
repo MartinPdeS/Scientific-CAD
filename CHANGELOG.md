@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Read IGES solids and screen curved tetrahedra for invalid Jacobians.
+
+- Detect narrow clearances and check linear tetrahedron quality after optimization.
+
 ## [0.1.0] - 2026-12-24
 
 - Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh.
+
+[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.1.0
