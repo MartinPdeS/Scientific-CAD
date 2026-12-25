@@ -51,6 +51,10 @@ Here the origin lies in a drilled hole and the second point lies in the plate.
    part = plate - drill
    print(part.field(points=[[0, 0, 0], [0.5e-3, 0, 0]]) < 0)
 
+Use ``part.sizing_windows(chord_error=1e-6)`` to locate curved features
+after a cut or translation. Scientific-Mesh can use these windows to
+refine a circular bore across its diameter while retaining axial spacing.
+
 Combine solids with ``|`` (union), ``&`` (intersection) and ``-`` (difference).
 Use ``part.translated(offset=(x, y, z))`` to position a copy.
 ``extrude`` accepts an XY polygon and a positive height along z.
@@ -60,6 +64,13 @@ Boolean fields preserve the sign convention but may underestimate distances.
 Pass native solids to ``scientific_mesh.generate`` for linear tetrahedra.
 
 For STEP, IGES and the session-based CAD API install ``Scientific-CAD[gmsh]``. Linux also requires libGLU.
+
+To recover a contact across STEP reimport, save
+``cad.face_signature(solid=body, face=contact)`` and call
+``cad.match_face(solid=body, signature=saved)`` on the reimported body.
+Use the correct model units for each session. The match checks area,
+surface type and centroid relative to the body. Review selections after
+edits. Split or ambiguous faces can require manual reassignment.
 
 Contributing
 ------------

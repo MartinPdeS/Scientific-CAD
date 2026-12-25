@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Track curved features and recover geometric face selections after STEP exchange.
+
 ## [0.3.1] - 2026-12-25
 
 - Bind the native solid factories by name to avoid an MSVC compiler crash. Check the installed Windows wheel on Python 3.12.

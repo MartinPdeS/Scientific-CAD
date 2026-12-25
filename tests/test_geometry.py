@@ -51,3 +51,20 @@ def test_iges(tmp_path):
     with CAD() as cad:
         solids = cad.import_iges(path=path, tolerance=1e-6)
         assert sum(cad.occ.getMass(3, tag) for tag in solids) == pytest.approx(6)
+
+
+def test_recover_step_face(tmp_path):
+    """Match the same contact after STEP exchange and translation."""
+    path = tmp_path / "contacts.step"
+    with CAD() as cad:
+        block = cad.occ.addBox(0, 0, 0, 1, 2, 3)
+        signature = cad.face_signature(solid=block, face=cad.face(solid=block, direction="+x"))
+        cad.export_step(path=path)
+    with CAD(unit=1e-3) as cad:
+        block, = cad.import_step(path=path)
+        cad.occ.translate([(3, block)], 3, 5, 6)
+        assert cad.match_face(solid=block, signature=signature) == cad.face(solid=block, direction="+x")
+        with pytest.raises(ValueError, match="ambiguous"):
+            cad.match_face(solid=block, signature=signature, tolerance=10)
+        with pytest.raises(ValueError, match="absent"):
+            cad.match_face(solid=block, signature=dict(signature, area=100))

@@ -25,6 +25,36 @@ class Solid:
     bounds: tuple
     planes: tuple = ((), (), ())
     rectilinear: bool = False
+    curves: tuple = ()
+
+    def sizing_windows(self, *, chord_error):
+        """Return axis intervals carrying circular curvature constraints.
+
+        Parameters
+        ----------
+        chord_error : float
+            Positive target sagitta in metres for sphere and cylinder arcs.
+
+        Returns
+        -------
+        tuple
+            Three sequences of (start, end, maximum step) in metres.
+            Boolean operands retain conservative windows even for hidden
+            surfaces. This controls sampling, not final surface error.
+        """
+        if not np.isscalar(chord_error) or not np.isfinite(chord_error) or chord_error <= 0:
+            raise ValueError("Expected a positive finite chord error.")
+        windows = [[], [], []]
+        for center, radius, dimensions in self.curves:
+            sag = min(chord_error, radius)
+            step = min(radius / 2, 2 * np.sqrt(sag * (2 * radius - sag)) / np.sqrt(dimensions))
+            for axis in range(dimensions):
+                start = max(self.bounds[0][axis], center[axis] - radius)
+                end = min(self.bounds[1][axis], center[axis] + radius)
+                if start < end:
+                    windows[axis].append((start, end, step))
+        return tuple(tuple(axis) for axis in windows)
+
 
     def field(self, *, points):
         """Evaluate the implicit field, negative inside and positive outside.
@@ -48,7 +78,7 @@ class Solid:
     def translated(self, *, offset):
         """Return a copy moved by a three-component offset in metres."""
         delta = _vector(offset)
-        return Solid(_expression=self._expression.translate(delta), bounds=tuple(tuple(row) for row in np.asarray(self.bounds) + delta), planes=tuple(tuple(x + d for x in axis) for axis, d in zip(self.planes, delta)), rectilinear=self.rectilinear)
+        return Solid(_expression=self._expression.translate(delta), bounds=tuple(tuple(row) for row in np.asarray(self.bounds) + delta), planes=tuple(tuple(x + d for x in axis) for axis, d in zip(self.planes, delta)), rectilinear=self.rectilinear, curves=tuple((tuple(np.asarray(center) + delta), radius, dimensions) for center, radius, dimensions in self.curves))
 
     def _combine(self, other, operation):
         """Compose two fields and retain their axis-aligned feature planes."""
@@ -63,7 +93,7 @@ class Solid:
             upper = tuple(np.minimum(upper, other.bounds[1]))
             if np.any(np.asarray(lower) >= upper):
                 raise ValueError("No volumetric intersection.")
-        return Solid(_expression=self._expression.combine(other._expression, operation), bounds=(lower, upper), planes=tuple(tuple(sorted(set(a + b))) for a, b in zip(self.planes, other.planes)), rectilinear=self.rectilinear and other.rectilinear)
+        return Solid(_expression=self._expression.combine(other._expression, operation), bounds=(lower, upper), planes=tuple(tuple(sorted(set(a + b))) for a, b in zip(self.planes, other.planes)), rectilinear=self.rectilinear and other.rectilinear, curves=self.curves + other.curves)
 
     def __or__(self, other):
         """Return the union."""
@@ -92,7 +122,7 @@ def sphere(*, center, radius):
     point = _vector(center)
     if not 0 < radius < np.inf:
         raise ValueError("Expected a positive radius.")
-    return Solid(_expression=_native.round_solid(point, radius, 0), bounds=(tuple(point - radius), tuple(point + radius)))
+    return Solid(_expression=_native.round_solid(point, radius, 0), bounds=(tuple(point - radius), tuple(point + radius)), curves=((tuple(point), radius, 3),))
 
 
 def cylinder(*, center, radius, height):
@@ -101,7 +131,7 @@ def cylinder(*, center, radius, height):
     if not 0 < radius < np.inf or not 0 < height < np.inf:
         raise ValueError("Expected a positive radius and height.")
     extent = np.array([radius, radius, height / 2])
-    return Solid(_expression=_native.round_solid(point, radius, height / 2), bounds=(tuple(point - extent), tuple(point + extent)), planes=((), (), (point[2] - height / 2, point[2] + height / 2)))
+    return Solid(_expression=_native.round_solid(point, radius, height / 2), bounds=(tuple(point - extent), tuple(point + extent)), planes=((), (), (point[2] - height / 2, point[2] + height / 2)), curves=((tuple(point), radius, 2),))
 
 
 def _profile(vertices):

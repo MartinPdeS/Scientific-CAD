@@ -39,3 +39,17 @@ def test_invalid_geometry():
     for points in ([[1, 2]], [[1, 2, np.nan]], [[0, 0, 1j]], ["string"]):
         with pytest.raises(ValueError):
             ball.field(points=points)
+
+
+def test_curved_cut_sizing():
+    """Preserve translated bore sizing and avoid axial overrefinement."""
+    plate = box(origin=(-3, -3, -1), size=(6, 6, 2))
+    hole = cylinder(center=(0, 0, 0), radius=1, height=3)
+    part = (plate - hole).translated(offset=(1, 0, 0))
+    x, y, z = part.sizing_windows(chord_error=0.001)
+    assert x[0][:2] == (0, 2) and y[0][:2] == (-1, 1) and not z
+    assert 1 - np.sqrt(1 - x[0][2]**2 / 2) == pytest.approx(0.001)
+    bead = sphere(center=(0, 0, 0), radius=1)
+    assert all(bead.sizing_windows(chord_error=0.1))
+    with pytest.raises(ValueError):
+        bead.sizing_windows(chord_error=0)
