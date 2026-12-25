@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bind the native solid factories by name to avoid an MSVC compiler crash. Check the installed Windows wheel on Python 3.12.
+
 ## [0.3.0] - 2026-12-25
 
 - Build native implicit solids with C++20, including Boolean operations, translations, extrusions and revolutions.

@@ -53,45 +53,54 @@ double polygon(const Profile &vertices, double x, double y) {
     return inside ? -distance : distance;
 }
 
+// Named factories keep the captured field lambdas out of MSVC pybind11 template deduction.
+Solid translate(Solid s, Point delta) {
+    return Solid{[s = std::move(s), delta](Point p) {
+        for (int i = 0; i < 3; i++)
+            p[i] -= delta[i];
+        return s.field(p);
+    }};
+}
+
+Solid combine(Solid a, Solid b, char op) {
+    return Solid{[a = std::move(a), b = std::move(b), op](Point p) {
+        double x = a.field(p), y = b.field(p);
+        return op == '|' ? std::min(x, y) : std::max(x, op == '-' ? -y : y);
+    }};
+}
+
+Solid box(Point lower, Point upper) {
+    return Solid{[=](Point p) {
+        Point d;
+        for (int i = 0; i < 3; i++)
+            d[i] = std::max(lower[i] - p[i], p[i] - upper[i]);
+        return corner(corner(d[0], d[1]), d[2]);
+    }};
+}
+
+Solid round_solid(Point center, double radius, double half_height) {
+    return Solid{[=](Point p) {
+        double r = std::hypot(p[0] - center[0], p[1] - center[1]), z = p[2] - center[2];
+        return half_height == 0 ? std::hypot(r, z) - radius : corner(r - radius, std::abs(z) - half_height);
+    }};
+}
+
+Solid profile(Profile vertices, double z, double height) {
+    if (vertices.size() < 3)
+        throw std::invalid_argument("Expected a polygon");
+    return Solid{[vertices = std::move(vertices), z, height](Point p) {
+        if (height == 0)
+            return polygon(vertices, std::hypot(p[0], p[1]), p[2]);
+        return corner(polygon(vertices, p[0], p[1]), std::max(z - p[2], p[2] - z - height));
+    }};
+}
+
 PYBIND11_MODULE(_native, m) {
     py::class_<Solid>(m, "Solid")
         .def("evaluate", &Solid::evaluate)
-        .def("translate",
-             [](Solid s, Point delta) {
-                 return Solid{[s = std::move(s), delta](Point p) {
-                     for (int i = 0; i < 3; i++)
-                         p[i] -= delta[i];
-                     return s.field(p);
-                 }};
-             })
-        .def("combine", [](Solid a, Solid b, char op) {
-            return Solid{[a = std::move(a), b = std::move(b), op](Point p) {
-                double x = a.field(p), y = b.field(p);
-                return op == '|' ? std::min(x, y) : std::max(x, op == '-' ? -y : y);
-            }};
-        });
-    m.def("box", [](Point lower, Point upper) {
-        return Solid{[=](Point p) {
-            Point d;
-            for (int i = 0; i < 3; i++)
-                d[i] = std::max(lower[i] - p[i], p[i] - upper[i]);
-            return corner(corner(d[0], d[1]), d[2]);
-        }};
-    });
-    m.def("round_solid", [](Point center, double radius, double half_height) {
-        return Solid{[=](Point p) {
-            double r = std::hypot(p[0] - center[0], p[1] - center[1]), z = p[2] - center[2];
-            return half_height == 0 ? std::hypot(r, z) - radius
-                                    : corner(r - radius, std::abs(z) - half_height);
-        }};
-    });
-    m.def("profile", [](Profile vertices, double z, double height) {
-        if (vertices.size() < 3)
-            throw std::invalid_argument("Expected a polygon");
-        return Solid{[vertices = std::move(vertices), z, height](Point p) {
-            if (height == 0)
-                return polygon(vertices, std::hypot(p[0], p[1]), p[2]);
-            return corner(polygon(vertices, p[0], p[1]), std::max(z - p[2], p[2] - z - height));
-        }};
-    });
+        .def("translate", &translate)
+        .def("combine", &combine);
+    m.def("box", &box);
+    m.def("round_solid", &round_solid);
+    m.def("profile", &profile);
 }
