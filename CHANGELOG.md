@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 - Track curved features and recover geometric face selections after STEP exchange.
 
 ## [0.3.1] - 2026-12-25
@@ -23,7 +25,8 @@
 
 - Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh.
 
-[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.4.0
 [0.3.1]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.3.1
 [0.3.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.3.0
 [0.2.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.2.0
