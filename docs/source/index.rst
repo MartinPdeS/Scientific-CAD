@@ -1,9 +1,37 @@
 Scientific CAD
 ==============
 
-Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh.
+Build implicit solids in C++20 with NumPy. Install the optional Gmsh backend for OpenCASCADE and CAD file exchange.
 
-All lengths use the model unit. Read the generated model inside the context. Pass it to Scientific-Mesh with scale=cad.unit for an independent SI snapshot. Run Gmsh in a dedicated process for concurrent jobs. Linux systems need libGLU.
+The native API uses metres. A negative field value is inside the solid.
+Here the origin lies in a drilled hole and the second point lies in the plate.
+
+.. code-block:: python
+
+   from scientific_cad import box, cylinder
+
+   plate = box(origin=(-1e-3, -1e-3, -0.1e-3), size=(2e-3, 2e-3, 0.2e-3))
+   drill = cylinder(center=(0, 0, 0), radius=0.25e-3, height=0.4e-3)
+   part = plate - drill
+   print(part.field(points=[[0, 0, 0], [0.5e-3, 0, 0]]) < 0)
+
+Combine solids with ``|`` (union), ``&`` (intersection) and ``-`` (difference).
+Use ``part.translated(offset=(x, y, z))`` to position a copy.
+``extrude`` accepts an XY polygon and a positive height along z.
+``revolve`` turns a radius–z polygon through a full revolution.
+Use simple polygons and omit the repeated closing vertex.
+Boolean fields preserve the sign convention but may underestimate distances.
+Pass native solids to ``scientific_mesh.generate`` for linear tetrahedra.
+
+OpenCASCADE sessions
+--------------------
+
+Install ``python -m pip install "Scientific-CAD[gmsh]"`` for STEP and IGES,
+lofts, fillets and quadratic Gmsh meshes. Linux systems need libGLU.
+The session API below uses model units. Its default unit is one micrometre.
+Read the generated model inside the context. Pass it to Scientific-Mesh
+with ``scale=cad.unit`` for an independent SI snapshot. Use a separate
+process for each concurrent Gmsh session.
 
 .. code-block:: python
 

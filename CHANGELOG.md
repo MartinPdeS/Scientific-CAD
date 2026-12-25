@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Build native implicit solids with C++20, including Boolean operations, translations, extrusions and revolutions.
+- Install Scientific-CAD[gmsh] for the existing OpenCASCADE sessions and STEP or IGES exchange.
+
 ## [0.2.0] - 2026-12-25
 
 - Read IGES solids and screen curved tetrahedra for invalid Jacobians.

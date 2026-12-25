@@ -28,7 +28,10 @@ class CAD:
 
     def __enter__(self):
         """Start the optional modeller without changing a caller's live model."""
-        import gmsh
+        try:
+            import gmsh
+        except ImportError as error:
+            raise ImportError("Install Scientific-CAD[gmsh] for OpenCASCADE sessions.") from error
 
         if not _session.acquire(blocking=False):
             raise RuntimeError("CAD session already active")

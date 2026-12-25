@@ -3,6 +3,8 @@
 import pytest
 from scientific_cad import CAD
 
+pytest.importorskip("gmsh")
+
 
 def test_loft_and_gap():
     """Two mirrored unit prisms share a controlled gap."""

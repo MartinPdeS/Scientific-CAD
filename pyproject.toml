@@ -1,19 +1,20 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77", "pybind11>=3.0.1,<4"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "Scientific-CAD"
 version = "0.2.0"
-description = "Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh"
+description = "Build native parametric solids with optional OpenCASCADE exchange"
 readme = "README.rst"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Martin Poinsinet de Sivry-Houle"}]
-dependencies = ["numpy>=1.26", "gmsh>=4.13,<5"]
+dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
+gmsh = ["gmsh>=4.13,<5"]
 testing = ["pytest-cov>=6", "pytest>=8"]
 documentation = ["MartinPdeS-docs>=0.11.0,<0.12"]
 
@@ -37,3 +38,19 @@ citation = "CITATION.cff"
 zenodo = ".zenodo.json"
 changelog = "CHANGELOG.md"
 repository = "MartinPdeS/Scientific-CAD"
+
+[tool.cibuildwheel]
+build = ["cp312-*", "cp313-*", "cp314-*"]
+skip = ["*-musllinux*"]
+test-extras = ["testing"]
+test-command = "python -m pytest --import-mode=importlib {project}/tests"
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+manylinux-x86_64-image = "manylinux_2_28"
+
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]

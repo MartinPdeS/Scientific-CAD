@@ -16,5 +16,5 @@ jobs:
     with:
       python-versions: '["3.12", "3.13", "3.14"]'
       apt-package: libglu1-mesa
-      install-command: python -m pip install -e ".[testing]"
-      test-command: python -m pytest -q
+      install-command: python -m pip install -e ".[testing,gmsh]"
+      test-command: python -c "import gmsh" && python -m pytest -q

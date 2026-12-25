@@ -5,7 +5,7 @@ Scientific-CAD
 
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
-Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh.
+Build implicit solids in C++20 with NumPy. Install the optional Gmsh backend for OpenCASCADE and CAD file exchange.
 
 |mps-docs| |mps-python|
 
@@ -39,18 +39,27 @@ Getting started
 
    python -m pip install Scientific-CAD
 
-All lengths use the model unit. Read the generated model inside the context. Pass it to Scientific-Mesh with scale=cad.unit for an independent SI snapshot. Run Gmsh in a dedicated process for concurrent jobs. Linux systems need libGLU.
+The native API uses metres. A negative field value is inside the solid.
+Here the origin lies in a drilled hole and the second point lies in the plate.
 
 .. code-block:: python
 
-   from scientific_cad import CAD
+   from scientific_cad import box, cylinder
 
-   with CAD(unit=1e-6) as cad:
-       block = cad.occ.addBox(0, 0, 0, 2, 1, 1)
-       model = cad.generate(regions={'block': [block]}, spacing=0.25)
-       print(len(model.mesh.getNodes()[0]))
+   plate = box(origin=(-1e-3, -1e-3, -0.1e-3), size=(2e-3, 2e-3, 0.2e-3))
+   drill = cylinder(center=(0, 0, 0), radius=0.25e-3, height=0.4e-3)
+   part = plate - drill
+   print(part.field(points=[[0, 0, 0], [0.5e-3, 0, 0]]) < 0)
 
-Import STEP or IGES solids with optional sewing. Inspect minimum_jacobian after quadratic meshing to check curved element orientation.
+Combine solids with ``|`` (union), ``&`` (intersection) and ``-`` (difference).
+Use ``part.translated(offset=(x, y, z))`` to position a copy.
+``extrude`` accepts an XY polygon and a positive height along z.
+``revolve`` turns a radius–z polygon through a full revolution.
+Use simple polygons and omit the repeated closing vertex.
+Boolean fields preserve the sign convention but may underestimate distances.
+Pass native solids to ``scientific_mesh.generate`` for linear tetrahedra.
+
+For STEP, IGES and the session-based CAD API install ``Scientific-CAD[gmsh]``. Linux also requires libGLU.
 
 Contributing
 ------------
