@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 - Measure assembly contact areas, recover rescaled face selections and simplify small cylindrical features under a volume budget.
 
 ## [0.4.0] - 2026-12-25
@@ -27,7 +29,8 @@
 
 - Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh.
 
-[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.5.0
 [0.4.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.4.0
 [0.3.1]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.3.1
 [0.3.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.3.0
