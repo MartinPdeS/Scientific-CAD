@@ -61,10 +61,60 @@ def test_recover_step_face(tmp_path):
         signature = cad.face_signature(solid=block, face=cad.face(solid=block, direction="+x"))
         cad.export_step(path=path)
     with CAD(unit=1e-3) as cad:
-        block, = cad.import_step(path=path)
+        (block,) = cad.import_step(path=path)
         cad.occ.translate([(3, block)], 3, 5, 6)
         assert cad.match_face(solid=block, signature=signature) == cad.face(solid=block, direction="+x")
         with pytest.raises(ValueError, match="ambiguous"):
             cad.match_face(solid=block, signature=signature, tolerance=10)
         with pytest.raises(ValueError, match="absent"):
             cad.match_face(solid=block, signature=dict(signature, area=100))
+
+
+def test_resize_and_contacts():
+    with CAD() as cad:
+        first = cad.occ.addBox(0, 0, 0, 1, 1, 1)
+        other = cad.occ.addBox(1, 0, 0, 1, 0.5, 1)
+        edge = cad.occ.addBox(1, 1, 0, 1, 1, 1)
+        face = cad.face(solid=first, direction="-x")
+        saved = cad.face_signature(solid=first, face=face)
+        contacts = cad.contact_areas(groups=[[first], [other], [edge]])
+        assert len(contacts) == 1 and contacts[0] == pytest.approx((0, 1, 0.5))
+        cad.occ.dilate([(3, first)], 1, 0, 0, 2, 1.3, 1)
+        assert cad.match_face(solid=first, signature=saved, resized=True) == cad.face(solid=first, direction="-x")
+        with pytest.raises(ValueError):
+            cad.match_face(solid=first, signature=saved)
+
+
+def test_small_hole_budget():
+    with CAD() as cad:
+        base = cad.occ.addBox(0, 0, 0, 1, 1, 1)
+        bore = cad.occ.addCylinder(0.5, 0.5, -1, 0, 0, 3, 0.01)
+        part = cad.occ.cut([(3, base)], [(3, bore)])[0][0][1]
+        with pytest.raises(ValueError):
+            cad.simplify(solid=part, diameter=0.03, max_fraction=1e-6)
+        filled = cad.simplify(solid=part, diameter=0.03)
+        assert cad.occ.getMass(3, filled) == pytest.approx(1)
+
+
+def test_changed_support_area():
+    """A centered bore preserves the face bounds and centroid but removes area."""
+    with CAD() as cad:
+        block = cad.occ.addBox(0, 0, 0, 1, 1, 1)
+        signature = cad.face_signature(solid=block, face=cad.face(solid=block, direction="+z"))
+        drill = cad.occ.addCylinder(0.5, 0.5, -1, 0, 0, 3, 0.1)
+        drilled = cad.occ.cut([(3, block)], [(3, drill)])[0][0][1]
+        with pytest.raises(ValueError, match="absent"):
+            cad.match_face(solid=drilled, signature=signature, resized=True)
+
+
+def test_named_products(tmp_path):
+    path = tmp_path / "mechanism.step"
+    with CAD() as cad:
+        cad.occ.addBox(0, 0, 0, 2, 1, 1)
+        cad.export_step(path=path)
+    with CAD() as cad:
+        parts = cad.import_assembly(path=path)
+        assert len(parts) == 1
+    with CAD() as cad:
+        with pytest.raises(ValueError, match="products changed"):
+            cad.import_assembly(path=path, expected=["absent"])

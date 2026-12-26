@@ -59,3 +59,9 @@ one Netgen pass followed by a fresh check. Failure raises an exception.
 Inspect ``cad.minimum_quality`` before closing the session.
 
 Use CAD.import_iges with tolerance in model units to sew imported shells. Check the dimensions before meshing. Quadratic generation checks the Gmsh minimum Jacobian determinant after curving and rejects nonpositive values.
+
+
+Geometry edits
+--------------
+
+Measure shared face areas with contact_areas, recover rescaled face selections with match_face and remove small cylindrical features with simplify under a volume budget.

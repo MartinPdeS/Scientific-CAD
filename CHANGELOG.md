@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Measure assembly contact areas, recover rescaled face selections and simplify small cylindrical features under a volume budget.
+
 ## [0.4.0] - 2026-12-25
 
 - Track curved features and recover geometric face selections after STEP exchange.

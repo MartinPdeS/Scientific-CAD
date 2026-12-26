@@ -6,6 +6,7 @@ Scientific-CAD
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
 Build implicit solids in C++20 with NumPy. Install the optional Gmsh backend for OpenCASCADE and CAD file exchange.
+Measure shared face areas with contact_areas, recover rescaled face selections with match_face and remove small cylindrical features with simplify under a volume budget.
 
 |mps-docs| |mps-python|
 
