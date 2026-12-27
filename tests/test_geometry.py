@@ -118,3 +118,35 @@ def test_named_products(tmp_path):
     with CAD() as cad:
         with pytest.raises(ValueError, match="products changed"):
             cad.import_assembly(path=path, expected=["absent"])
+
+
+def test_post_fragment_fields():
+    """Restrict the circular contact created by a bonded cylinder."""
+    def contact(cad, owner):
+        assert set(owner.values()) == {"plate", "post"}
+        shared = [t for _, t in cad.model.getEntities(2) if len(cad.model.getAdjacencies(2, t)[0]) == 2]
+        assert len(shared) == 1
+        field = cad.model.mesh.field
+        f = field.add("Constant")
+        field.setNumber(f, "VIn", 0.045)
+        field.setNumber(f, "VOut", 1.0)
+        field.setNumbers(f, "SurfacesList", shared)
+        field.setNumber(f, "IncludeBoundary", 1)
+        return [f]
+
+    counts = []
+    for callback in (None, contact):
+        with CAD() as cad:
+            plate = cad.occ.addBox(-1, -1, 0, 2, 2, 0.5)
+            post = cad.occ.addCylinder(0, 0, 0.5, 0, 0, 1, 0.4)
+            m = cad.generate(regions={"plate": [plate], "post": [post]}, spacing=0.4, curvature=12, sizes={"plate":0.3}, size_fields=callback)
+            face, = [t for _, t in m.getEntities(2) if len(m.getAdjacencies(2, t)[0]) == 2]
+            counts.append(len(m.mesh.getElementsByType(2, face)[0]))
+    assert counts[1] > 2 * counts[0]
+
+
+def test_reject_unknown_size_field():
+    with CAD() as cad:
+        solid = cad.occ.addBox(0, 0, 0, 1, 1, 1)
+        with pytest.raises(ValueError, match="live Gmsh"):
+            cad.generate(regions={"a":[solid]}, spacing=0.3, size_fields=lambda cad, owner: [999])

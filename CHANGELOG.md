@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Compose user sizing fields on final assembly faces with automatic clearance and region controls.
+
 ## [0.5.0] - 2026-12-26
 
 - Measure assembly contact areas, recover rescaled face selections and simplify small cylindrical features under a volume budget.

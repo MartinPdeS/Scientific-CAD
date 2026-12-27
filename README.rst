@@ -7,6 +7,7 @@ Scientific-CAD
 
 Build implicit solids in C++20 with NumPy. Install the optional Gmsh backend for OpenCASCADE and CAD file exchange.
 Measure shared face areas with contact_areas, recover rescaled face selections with match_face and remove small cylindrical features with simplify under a volume budget.
+For local sizing on newly created interfaces, pass a size_fields callback to CAD.generate. It receives the session and final solid ownership after fragmentation. Return live Gmsh field tags to combine with region and gap controls.
 
 |mps-docs| |mps-python|
 
