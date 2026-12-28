@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 - Measure assembly clearances and refine opposing surfaces locally.
 
 - Compose user sizing fields on final assembly faces with automatic clearance and region controls.
@@ -33,7 +35,8 @@
 
 - Build parametric OpenCASCADE solids and generate conforming meshes with Gmsh.
 
-[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/Scientific-CAD/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.6.0
 [0.5.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.5.0
 [0.4.0]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.4.0
 [0.3.1]: https://github.com/MartinPdeS/Scientific-CAD/releases/tag/v0.3.1
