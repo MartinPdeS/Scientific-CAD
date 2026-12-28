@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Measure assembly clearances and refine opposing surfaces locally.
+
 - Compose user sizing fields on final assembly faces with automatic clearance and region controls.
 
 ## [0.5.0] - 2026-12-26

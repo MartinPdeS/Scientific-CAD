@@ -150,3 +150,29 @@ def test_reject_unknown_size_field():
         solid = cad.occ.addBox(0, 0, 0, 1, 1, 1)
         with pytest.raises(ValueError, match="live Gmsh"):
             cad.generate(regions={"a":[solid]}, spacing=0.3, size_fields=lambda cad, owner: [999])
+
+
+def test_local_clearances():
+    """Target the opposing ends of two long conductors, not all exterior faces."""
+    import numpy as np
+
+    counts = []
+    for local in (False, True):
+        with CAD() as cad:
+            tags = [cad.occ.addBox(x, 0, 0, 3, 1, 1) for x in (3.25, 0, 12)]
+            regions = dict(right=[tags[0]], left=[tags[1]], remote=[tags[2]])
+            pair, = cad.clearances(regions=regions, cutoff=0.6)
+            assert pair["solids"] == tuple(tags[:2])
+            assert pair["distance"] == pytest.approx(0.25)
+            a, b = pair["points"]
+            assert np.linalg.norm(np.subtract(a, b)) == pytest.approx(0.25)
+            assert cad.clearances(regions=regions, cutoff=0.1) == []
+            with pytest.raises(ValueError):
+                cad.clearances(regions=regions, cutoff=0)
+            model = cad.generate(regions=regions, spacing=0.4, gap_intervals=3, local_gaps=local)
+            xyz = model.mesh.getNodes()[1].reshape(-1, 3)
+            counts.append((len(xyz), int(np.isclose(xyz[:, 0], 3).sum())))
+            assert sum(cad.occ.getMass(3, t) for _, t in model.getEntities(3)) == pytest.approx(9)
+    print("whole and local nodes, facing nodes:", counts)
+    assert counts[1][0] < counts[0][0]
+    assert counts[1][1] > 80

@@ -3,6 +3,8 @@ introduction: |-
   Build implicit solids in C++20 with NumPy. Install the optional Gmsh backend for OpenCASCADE and CAD file exchange.
   Measure shared face areas with contact_areas, recover rescaled face selections with match_face and remove small cylindrical features with simplify under a volume budget.
   For local sizing on newly created interfaces, pass a size_fields callback to CAD.generate. It receives the session and final solid ownership after fragmentation. Return live Gmsh field tags to combine with region and gap controls.
+  Inspect close solid pairs before fragmentation with ``CAD.clearances(regions=parts, cutoff=0.2)``. Distances and witness coordinates use model units.
+  Pass ``gap_intervals=3, local_gaps=True`` to generate to concentrate refinement near opposing surfaces. A zero distance can mean contact or overlap.
 sections:
 - title: Getting started
   content: |-
